@@ -1,6 +1,8 @@
 import { Target, Eye, Award } from 'lucide-react';
+import { useProfile } from '../context/ProfileContext';
 
 export default function About() {
+  const { profile } = useProfile();
   return (
     <section id="about" className="py-16 md:py-24 bg-gradient-to-br from-white to-gray-50">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,17 +46,19 @@ export default function About() {
 
           <div className="bg-white rounded-2xl border border-gray-200 p-8 md:p-12 mb-16">
             <div className="flex flex-col md:flex-row items-center gap-8">
-              <div className="w-32 h-32 md:w-40 md:h-40 gradient-primary rounded-2xl flex items-center justify-center flex-shrink-0">
-                <span className="text-6xl md:text-7xl">👤</span>
+              <div className="w-32 h-32 md:w-40 md:h-40 gradient-primary rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden">
+                {profile.avatarUrl ? (
+                  <img src={profile.avatarUrl} alt={`${profile.name} avatar`} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-6xl md:text-7xl">👤</span>
+                )}
               </div>
               <div className="flex-1">
                 <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-                  Kizito AbdulRashid
+                  {profile.name}
                 </h3>
-                <p className="text-[#0D7A87] font-semibold mb-4">Founder & CEO</p>
-                <p className="text-gray-600 leading-relaxed">
-                  Kizito is a technologist and entrepreneur leading AR-K's mission to deliver innovative technology solutions across Africa. He drives product strategy, research partnerships, client solutions, and the company's youth empowerment programs.
-                </p>
+                <p className="text-[#0D7A87] font-semibold mb-4">{profile.title}</p>
+                <p className="text-gray-600 leading-relaxed">{profile.bio}</p>
               </div>
             </div>
           </div>

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import OwnerSettings from './OwnerSettings';
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [ownerSettingsOpen, setOwnerSettingsOpen] = useState(false);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
@@ -33,6 +35,12 @@ export default function Header() {
             <a href="#contact" className="text-gray-700 hover:text-[#0D7A87] transition-colors font-medium">
               Contact
             </a>
+            <button
+              onClick={() => setOwnerSettingsOpen(true)}
+              className="text-gray-700 hover:text-[#0D7A87] transition-colors font-medium"
+            >
+              Edit Profile
+            </button>
           </div>
 
           <div className="hidden md:flex items-center gap-4">
@@ -48,6 +56,12 @@ export default function Header() {
             >
               Join Training
             </a>
+            <button
+              onClick={() => setOwnerSettingsOpen(true)}
+              className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all font-medium"
+            >
+              Edit Profile
+            </button>
           </div>
 
           <button
@@ -117,10 +131,20 @@ export default function Header() {
                   Join Training
                 </a>
               </div>
+              <button
+                onClick={() => {
+                  setOwnerSettingsOpen(true);
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full px-4 py-2 text-left text-gray-700 hover:text-[#0D7A87] hover:bg-gray-50 rounded transition-colors font-medium"
+              >
+                Edit Profile
+              </button>
             </div>
           </div>
         )}
       </nav>
+      <OwnerSettings isOpen={ownerSettingsOpen} onClose={() => setOwnerSettingsOpen(false)} />
     </header>
   );
 }
