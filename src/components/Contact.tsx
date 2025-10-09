@@ -1,7 +1,9 @@
 import { Mail, MapPin, Phone, Send } from 'lucide-react';
 import { useState } from 'react';
+import { useOwner } from '../context/OwnerContext';
 
 export default function Contact() {
+  const { owner } = useOwner();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -41,23 +43,23 @@ export default function Contact() {
             <div className="bg-gradient-to-br from-[#4CAF50] to-[#2E7D32] rounded-2xl p-6 text-white">
               <Mail className="h-8 w-8 mb-4" />
               <h3 className="font-bold text-lg mb-2">Email</h3>
-              <a href="mailto:info@ar-k.tech" className="hover:underline">
-                info@ar-k.tech
+              <a href={`mailto:${owner.email}`} className="hover:underline">
+                {owner.email}
               </a>
             </div>
 
             <div className="bg-gradient-to-br from-[#0D7A87] to-[#005662] rounded-2xl p-6 text-white">
               <Phone className="h-8 w-8 mb-4" />
               <h3 className="font-bold text-lg mb-2">Phone</h3>
-              <a href="tel:+254700000000" className="hover:underline">
-                +254 700 000 000
+              <a href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="hover:underline">
+                {owner.phone}
               </a>
             </div>
 
             <div className="bg-gradient-to-br from-[#D4A947] to-[#B8883A] rounded-2xl p-6 text-white">
               <MapPin className="h-8 w-8 mb-4" />
               <h3 className="font-bold text-lg mb-2">Location</h3>
-              <p>Nairobi, Kenya</p>
+              <p>{owner.location}</p>
             </div>
           </div>
 

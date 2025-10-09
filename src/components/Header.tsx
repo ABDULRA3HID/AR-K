@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Settings } from 'lucide-react';
+import OwnerSettingsModal from './OwnerSettingsModal';
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
@@ -48,6 +50,13 @@ export default function Header() {
             >
               Join Training
             </a>
+            <button
+              onClick={() => setSettingsOpen(true)}
+              className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+              aria-label="Open owner settings"
+            >
+              <Settings className="h-5 w-5 text-gray-700" />
+            </button>
           </div>
 
           <button
@@ -116,11 +125,21 @@ export default function Header() {
                 >
                   Join Training
                 </a>
+                <button
+                  onClick={() => {
+                    setSettingsOpen(true);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full px-4 py-2 text-center bg-white text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                >
+                  Owner Settings
+                </button>
               </div>
             </div>
           </div>
         )}
       </nav>
+      <OwnerSettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </header>
   );
 }

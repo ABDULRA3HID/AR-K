@@ -1,6 +1,8 @@
 import { Target, Eye, Award } from 'lucide-react';
+import { useOwner } from '../context/OwnerContext';
 
 export default function About() {
+  const { owner } = useOwner();
   return (
     <section id="about" className="py-16 md:py-24 bg-gradient-to-br from-white to-gray-50">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -49,12 +51,10 @@ export default function About() {
               </div>
               <div className="flex-1">
                 <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-                  Kizito AbdulRashid
+                  {owner.fullName}
                 </h3>
-                <p className="text-[#0D7A87] font-semibold mb-4">Founder & CEO</p>
-                <p className="text-gray-600 leading-relaxed">
-                  Kizito is a technologist and entrepreneur leading AR-K's mission to deliver innovative technology solutions across Africa. He drives product strategy, research partnerships, client solutions, and the company's youth empowerment programs.
-                </p>
+                <p className="text-[#0D7A87] font-semibold mb-4">{owner.title}</p>
+                <p className="text-gray-600 leading-relaxed">{owner.bio}</p>
               </div>
             </div>
           </div>
