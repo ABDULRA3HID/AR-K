@@ -4,6 +4,9 @@ import { useOwner } from '../context/OwnerContext';
 
 export default function Contact() {
   const { owner } = useOwner();
+  const safeEmail = owner.email?.trim();
+  const safePhone = owner.phone?.trim();
+  const phoneHref = safePhone ? `tel:${safePhone.replace(/\s+/g, '')}` : '';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -43,23 +46,31 @@ export default function Contact() {
             <div className="bg-gradient-to-br from-[#4CAF50] to-[#2E7D32] rounded-2xl p-6 text-white">
               <Mail className="h-8 w-8 mb-4" />
               <h3 className="font-bold text-lg mb-2">Email</h3>
-              <a href={`mailto:${owner.email}`} className="hover:underline">
-                {owner.email}
-              </a>
+              {safeEmail ? (
+                <a href={`mailto:${safeEmail}`} aria-label="Send email" className="hover:underline">
+                  {safeEmail}
+                </a>
+              ) : (
+                <span className="opacity-80">Not provided</span>
+              )}
             </div>
 
             <div className="bg-gradient-to-br from-[#0D7A87] to-[#005662] rounded-2xl p-6 text-white">
               <Phone className="h-8 w-8 mb-4" />
               <h3 className="font-bold text-lg mb-2">Phone</h3>
-              <a href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="hover:underline">
-                {owner.phone}
-              </a>
+              {safePhone ? (
+                <a href={phoneHref} aria-label="Call phone" className="hover:underline">
+                  {owner.phone}
+                </a>
+              ) : (
+                <span className="opacity-80">Not provided</span>
+              )}
             </div>
 
             <div className="bg-gradient-to-br from-[#D4A947] to-[#B8883A] rounded-2xl p-6 text-white">
               <MapPin className="h-8 w-8 mb-4" />
               <h3 className="font-bold text-lg mb-2">Location</h3>
-              <p>{owner.location}</p>
+              <p>{owner.location?.trim() || 'Location not provided'}</p>
             </div>
           </div>
 

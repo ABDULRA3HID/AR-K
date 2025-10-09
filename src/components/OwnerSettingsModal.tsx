@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Save, RotateCcw } from 'lucide-react';
 import { OwnerDetails, useOwner } from '../context/OwnerContext';
 
@@ -7,6 +7,8 @@ export default function OwnerSettingsModal({ open, onClose }: { open: boolean; o
   const [formState, setFormState] = useState<OwnerDetails>(owner);
   const [saving, setSaving] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<Record<keyof OwnerDetails, string>>>({});
+  const [initialOwner, setInitialOwner] = useState<OwnerDetails>(owner);
+  const modalRef = useRef<HTMLDivElement | null>(null);
 
   const BIO_CHARACTER_LIMIT = 280;
 
@@ -53,9 +55,75 @@ export default function OwnerSettingsModal({ open, onClose }: { open: boolean; o
   useEffect(() => {
     if (open) {
       setFormState(owner);
+      setInitialOwner(owner);
       setValidationErrors(validateOwnerDetails(owner));
+      // focus the modal container when opening
+      setTimeout(() => {
+        modalRef.current?.focus();
+      }, 0);
     }
   }, [open, owner]);
+
+  const isDirty = useMemo(() => {
+    try {
+      return JSON.stringify(formState) !== JSON.stringify(initialOwner);
+    } catch {
+      return false;
+    }
+  }, [formState, initialOwner]);
+
+  const attemptClose = () => {
+    if (isDirty) {
+      const discard = window.confirm('You have unsaved changes. Discard them?');
+      if (!discard) return;
+    }
+    onClose();
+  };
+
+  // Warn when navigating away with unsaved changes
+  useEffect(() => {
+    if (!open) return;
+    const beforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isDirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', beforeUnload);
+    return () => window.removeEventListener('beforeunload', beforeUnload);
+  }, [open, isDirty]);
+
+  // Keyboard interactions: Escape to close, Tab focus trap
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        attemptClose();
+        return;
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, attemptClose]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -92,12 +160,19 @@ export default function OwnerSettingsModal({ open, onClose }: { open: boolean; o
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" onClick={attemptClose} />
 
-      <div className="relative bg-white w-full max-w-2xl mx-4 rounded-2xl shadow-2xl border border-gray-200 animate-slide-up">
+      <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="owner-settings-title"
+        tabIndex={-1}
+        className="relative bg-white w-full max-w-2xl mx-4 rounded-2xl shadow-2xl border border-gray-200 animate-slide-up"
+      >
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-          <h3 className="text-xl font-bold text-gray-900">Owner Settings</h3>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-gray-100" aria-label="Close settings">
+          <h3 id="owner-settings-title" className="text-xl font-bold text-gray-900">Owner Settings</h3>
+          <button onClick={attemptClose} className="p-2 rounded-lg hover:bg-gray-100" aria-label="Close settings">
             <X className="h-5 w-5 text-gray-600" />
           </button>
         </div>
@@ -207,7 +282,7 @@ export default function OwnerSettingsModal({ open, onClose }: { open: boolean; o
               <RotateCcw className="h-5 w-5" /> Reset to defaults
             </button>
             <div className="flex gap-3 w-full sm:w-auto">
-              <button type="button" onClick={onClose} className="flex-1 sm:flex-none px-4 py-3 bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 transition-all font-semibold">Cancel</button>
+              <button type="button" onClick={attemptClose} className="flex-1 sm:flex-none px-4 py-3 bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 transition-all font-semibold">Cancel</button>
               <button
                 type="submit"
                 disabled={saving || Object.keys(validationErrors).length > 0}
