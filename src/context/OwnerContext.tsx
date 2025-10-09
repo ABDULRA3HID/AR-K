@@ -22,7 +22,7 @@ const DEFAULT_OWNER: OwnerDetails = {
     "Kizito is a technologist and entrepreneur leading AR-K's mission to deliver innovative technology solutions across Africa. He drives product strategy, research partnerships, client solutions, and the company's youth empowerment programs.",
   email: 'info@ar-k.tech',
   phone: '+254 700 000 000',
-  location: 'Nairobi, Kenya',
+  location: 'Kampala, Uganda',
 };
 
 const STORAGE_KEY = 'ark.owner.v1';
